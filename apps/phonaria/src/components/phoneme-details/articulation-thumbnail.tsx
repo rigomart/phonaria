@@ -1,13 +1,16 @@
 import {
+	formatPhonemeLabel,
 	getPhonemeArticulationRegistryForLanguage,
 	type LanguagePhonemeId,
 	type PhonemeArticulation,
 	type TargetAccent,
 	type VowelArticulatoryFeatures,
 } from "@phonaria/phonetics-data";
+import { Maximize2 } from "lucide-react";
+import { useState } from "react";
 import { Image } from "@/components/image";
-import { MouthStill } from "@/components/mouth-diagram/mouth-diagram";
-import { getMouthSound } from "@/components/mouth-diagram/sounds";
+import { MouthLightbox, MouthStill } from "@/components/mouth-diagram/mouth-diagram";
+import { getMouthSound, type MouthSound } from "@/components/mouth-diagram/sounds";
 import { getPublicAssetBaseUrl } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import {
@@ -32,8 +35,8 @@ const GRID_HEIGHTS: VowelArticulatoryFeatures["height"][] = ["close-mid", "open-
 /**
  * A small preview of how the sound is made, for the compact level: a still of
  * the mouth diagram for consonants, and for vowels the chart's outline with a
- * dot or a glide arrow. Decorative, with no text: the full
- * view's "How it's made" carries the labels.
+ * dot or a glide arrow. It has no text: the full view's "How it's made"
+ * carries the labels. The mouth still is a button that enlarges the diagram.
  */
 export function ArticulationThumbnail({
 	targetAccent,
@@ -51,7 +54,14 @@ export function ArticulationThumbnail({
 
 	if (articulation.category === "consonant") {
 		const mouth = getMouthSound(targetAccent, phonemeId);
-		if (mouth) return <MouthStill sound={mouth} />;
+		if (mouth) {
+			return (
+				<EnlargeableMouth
+					sound={mouth}
+					title={`${formatPhonemeLabel(targetAccent, phonemeId)} articulation`}
+				/>
+			);
+		}
 		const affricate = articulation.features.manner === "affricate";
 		const file = affricate ? `${phonemeId}_stop` : phonemeId;
 		return (
@@ -93,6 +103,27 @@ export function ArticulationThumbnail({
 				)}
 			</svg>
 		</div>
+	);
+}
+
+function EnlargeableMouth({ sound, title }: { sound: MouthSound; title: string }) {
+	const [enlarged, setEnlarged] = useState(false);
+	return (
+		<>
+			<button
+				type="button"
+				aria-label={`Enlarge ${title}`}
+				title="Enlarge"
+				onClick={() => setEnlarged(true)}
+				className="group relative block w-full cursor-pointer rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+			>
+				<MouthStill sound={sound} />
+				<span className="absolute top-2 right-2 flex size-7 items-center justify-center rounded-full bg-diagram text-diagram-tooth transition-colors group-hover:bg-diagram-tooth group-hover:text-diagram motion-reduce:transition-none [&_svg]:size-3.5">
+					<Maximize2 aria-hidden="true" />
+				</span>
+			</button>
+			<MouthLightbox sound={sound} title={title} open={enlarged} onOpenChange={setEnlarged} />
+		</>
 	);
 }
 

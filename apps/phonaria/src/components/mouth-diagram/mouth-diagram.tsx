@@ -191,19 +191,34 @@ export function MouthDiagram({
 			</div>
 
 			{large ? null : (
-				<Dialog open={enlarged} onOpenChange={setEnlarged}>
-					<DialogContent className="max-h-[calc(100svh-2rem)] overflow-y-auto sm:max-w-xl">
-						<DialogTitle className="font-display text-xl">
-							/{sound.ipa}/{" "}
-							<span className="text-sm font-normal text-muted-foreground">
-								as in {sound.example}
-							</span>
-						</DialogTitle>
-						<MouthDiagram sound={sound} title={title} large />
-					</DialogContent>
-				</Dialog>
+				<MouthLightbox sound={sound} title={title} open={enlarged} onOpenChange={setEnlarged} />
 			)}
 		</div>
+	);
+}
+
+/** The diagram enlarged in a dialog: it keeps playing and names every part. */
+export function MouthLightbox({
+	sound,
+	title,
+	open,
+	onOpenChange,
+}: {
+	sound: MouthSound;
+	title?: string;
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+}) {
+	return (
+		<Dialog open={open} onOpenChange={onOpenChange}>
+			<DialogContent className="max-h-[calc(100svh-2rem)] overflow-y-auto sm:max-w-xl">
+				<DialogTitle className="font-display text-xl">
+					/{sound.ipa}/{" "}
+					<span className="text-sm font-normal text-muted-foreground">as in {sound.example}</span>
+				</DialogTitle>
+				<MouthDiagram sound={sound} title={title} large />
+			</DialogContent>
+		</Dialog>
 	);
 }
 
