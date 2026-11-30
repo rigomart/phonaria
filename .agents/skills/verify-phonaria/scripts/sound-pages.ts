@@ -67,10 +67,14 @@ const soundPage = observation(
 				word.textContent?.trim(),
 			),
 			back: document.querySelector('main a[href="/sounds"]')?.textContent?.trim() ?? null,
-			howItsMade:
-				Array.from(details?.querySelectorAll("p") ?? [])
-					.find((p) => /is made with/.test(p.textContent ?? ""))
-					?.textContent?.trim() ?? null,
+			howItsMade: Array.from(
+				details
+					?.querySelector('svg[role="img"]')
+					?.parentElement?.querySelectorAll("span[aria-hidden] > span.font-semibold") ?? [],
+			).map((note) => note.textContent?.trim() ?? ""),
+			sentence: Array.from(details?.querySelectorAll("p") ?? []).some((p) =>
+				/is made with/.test(p.textContent ?? ""),
+			),
 			differences: Array.from(
 				details?.querySelectorAll('dl[aria-label="How θ and t differ"] > div') ?? [],
 			).map((row) => Array.from(row.children).map((cell) => cell.textContent?.trim())),
@@ -91,8 +95,8 @@ const soundPage = observation(
 		rank: "38th most common of 40 sounds",
 		spellingWords: ["think", "something", "both"],
 		back: "All sounds",
-		howItsMade:
-			"/θ/ is made with the tongue between the teeth, pushing air through a narrow gap, with the voice off.",
+		howItsMade: ["between the teeth", "voice off"],
+		sentence: false,
 		// Term first for screen readers, each value named by its sound.
 		differences: [
 			["Place", "θ: dental", "t: alveolar"],
