@@ -100,12 +100,15 @@ describe("the sound page", () => {
 		expect(headings(page("TH"))).not.toContain("How it changes");
 	});
 
-	it("says how a consonant is made once, in plain words, and not again as labelled chips", () => {
+	it("says how a consonant is made on its diagram's parts, not again in a sentence or chips", () => {
 		const html = page("TH");
 		const pinned = html.slice(0, html.indexOf(">Compare with<"));
-		expect(html).toContain(
-			"/θ/ is made with the tongue between the teeth, pushing air through a narrow gap, with the voice off.",
+		expect(pinned).toContain(">between the teeth<");
+		expect(pinned).toContain(">voice off<");
+		expect(pinned).toContain(
+			"The tongue tip rests between the teeth. Air hisses through the gap, and the voice is off.",
 		);
+		expect(html).not.toContain("is made with");
 		expect(pinned).not.toMatch(/<dt /);
 		expect(html).not.toContain("Open full page");
 	});

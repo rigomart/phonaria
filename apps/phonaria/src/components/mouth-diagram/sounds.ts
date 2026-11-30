@@ -7,6 +7,12 @@ export type Voice = "off" | "on" | "shut";
 export type Step = {
 	/** What happens in this step, in plain words. */
 	caption: string;
+	/**
+	 * What happens at a part in this step, in two or three words, written on
+	 * that part's tag in the drawing: `{ ridge: "tongue touches" }`. The
+	 * vocal cords' tag says whether the voice is on by itself.
+	 */
+	notes?: Partial<Record<LabelId, string>>;
 	pose: Pose;
 	/** Milliseconds to move into the pose, then to stay in it. */
 	move: number;
@@ -222,7 +228,19 @@ const stop = (
 		sealed,
 		behind,
 		released,
-	}: { voiced: boolean; seal: Pose; sealed: string; behind: string; released: string },
+		part,
+		sealedNote,
+		releasedNote,
+	}: {
+		voiced: boolean;
+		seal: Pose;
+		sealed: string;
+		behind: string;
+		released: string;
+		part: LabelId;
+		sealedNote: string;
+		releasedNote: string;
+	},
 ): MouthSound => ({
 	id,
 	ipa,
@@ -233,6 +251,7 @@ const stop = (
 			caption: voiced
 				? `${sealed} Air builds up behind the ${behind} while the vocal folds buzz.`
 				: `${sealed} Air builds up behind the ${behind}, and the voice is off.`,
+			notes: { [part]: sealedNote },
 			pose: seal,
 			move: 320,
 			hold: 1700,
@@ -243,6 +262,7 @@ const stop = (
 		},
 		{
 			caption: released,
+			notes: { [part]: releasedNote },
 			pose: OPEN,
 			move: 130,
 			hold: 1100,
@@ -263,6 +283,7 @@ const affricate = (id: string, ipa: string, example: string, voiced: boolean): M
 			caption: voiced
 				? "The tongue seals just behind the gum ridge. Air builds up while the vocal folds buzz."
 				: "The tongue seals just behind the gum ridge, and air builds up.",
+			notes: { ridge: "tongue touches" },
 			pose: pose(TONGUE.postalveolarStop, { jaw: 3, lipRound: 0.45 }),
 			move: 340,
 			hold: 1500,
@@ -273,6 +294,7 @@ const affricate = (id: string, ipa: string, example: string, voiced: boolean): M
 		},
 		{
 			caption: "The tongue lets go slowly, so the air escapes as a hiss.",
+			notes: { ridge: "tongue moves away slowly" },
 			pose: POSTALVEOLAR_GAP,
 			move: 160,
 			hold: 1500,
@@ -300,6 +322,9 @@ export const MOUTH_SOUNDS: MouthSound[] = [
 		voiced: false,
 		seal: LIPS_SHUT,
 		sealed: "The lips press together.",
+		part: "lips",
+		sealedNote: "closed",
+		releasedNote: "open",
 		behind: "lips",
 		released: "The lips part and the air bursts out.",
 	}),
@@ -307,6 +332,9 @@ export const MOUTH_SOUNDS: MouthSound[] = [
 		voiced: true,
 		seal: LIPS_SHUT,
 		sealed: "The lips press together.",
+		part: "lips",
+		sealedNote: "closed",
+		releasedNote: "open",
 		behind: "lips",
 		released: "The lips part and the air bursts out.",
 	}),
@@ -314,6 +342,9 @@ export const MOUTH_SOUNDS: MouthSound[] = [
 		voiced: false,
 		seal: ALVEOLAR_SEAL,
 		sealed: "The tongue tip seals against the gum ridge behind the top teeth.",
+		part: "ridge",
+		sealedNote: "tongue touches",
+		releasedNote: "tongue moves away",
 		behind: "tongue",
 		released: "The tongue drops and the air bursts out.",
 	}),
@@ -321,6 +352,9 @@ export const MOUTH_SOUNDS: MouthSound[] = [
 		voiced: true,
 		seal: ALVEOLAR_SEAL,
 		sealed: "The tongue tip seals against the gum ridge behind the top teeth.",
+		part: "ridge",
+		sealedNote: "tongue touches",
+		releasedNote: "tongue moves away",
 		behind: "tongue",
 		released: "The tongue drops and the air bursts out.",
 	}),
@@ -328,6 +362,9 @@ export const MOUTH_SOUNDS: MouthSound[] = [
 		voiced: false,
 		seal: VELAR_SEAL,
 		sealed: "The back of the tongue seals against the soft palate.",
+		part: "softPalate",
+		sealedNote: "tongue touches",
+		releasedNote: "tongue moves away",
 		behind: "tongue",
 		released: "The tongue drops and the air bursts out.",
 	}),
@@ -335,6 +372,9 @@ export const MOUTH_SOUNDS: MouthSound[] = [
 		voiced: true,
 		seal: VELAR_SEAL,
 		sealed: "The back of the tongue seals against the soft palate.",
+		part: "softPalate",
+		sealedNote: "tongue touches",
+		releasedNote: "tongue moves away",
 		behind: "tongue",
 		released: "The tongue drops and the air bursts out.",
 	}),
@@ -342,6 +382,7 @@ export const MOUTH_SOUNDS: MouthSound[] = [
 	affricate("J", "dʒ", "jeep", true),
 	held("F", "f", "fan", ["lips"], {
 		caption: `The bottom lip rests against the top teeth. ${HISS_OFF}`,
+		notes: { lips: "lip touches top teeth" },
 		pose: LIP_ON_TEETH,
 		voice: "off",
 		flow: true,
@@ -349,6 +390,7 @@ export const MOUTH_SOUNDS: MouthSound[] = [
 	}),
 	held("V", "v", "van", ["lips", "folds"], {
 		caption: `The bottom lip rests against the top teeth. ${HISS_ON}`,
+		notes: { lips: "lip touches top teeth" },
 		pose: LIP_ON_TEETH,
 		voice: "on",
 		flow: true,
@@ -356,6 +398,7 @@ export const MOUTH_SOUNDS: MouthSound[] = [
 	}),
 	held("TH", "θ", "thin", ["tongue"], {
 		caption: `The tongue tip rests between the teeth. ${HISS_OFF}`,
+		notes: { tongue: "between the teeth" },
 		pose: DENTAL,
 		voice: "off",
 		flow: true,
@@ -363,6 +406,7 @@ export const MOUTH_SOUNDS: MouthSound[] = [
 	}),
 	held("DH", "ð", "this", ["tongue", "folds"], {
 		caption: `The tongue tip rests between the teeth. ${HISS_ON}`,
+		notes: { tongue: "between the teeth" },
 		pose: DENTAL,
 		voice: "on",
 		flow: true,
@@ -370,6 +414,7 @@ export const MOUTH_SOUNDS: MouthSound[] = [
 	}),
 	held("S", "s", "sun", ["ridge"], {
 		caption: `The tongue tip sits close to the gum ridge. ${HISS_OFF}`,
+		notes: { ridge: "tongue almost touches" },
 		pose: ALVEOLAR_GAP,
 		voice: "off",
 		flow: true,
@@ -377,6 +422,7 @@ export const MOUTH_SOUNDS: MouthSound[] = [
 	}),
 	held("Z", "z", "zoo", ["ridge", "folds"], {
 		caption: `The tongue tip sits close to the gum ridge. ${HISS_ON}`,
+		notes: { ridge: "tongue almost touches" },
 		pose: ALVEOLAR_GAP,
 		voice: "on",
 		flow: true,
@@ -384,6 +430,7 @@ export const MOUTH_SOUNDS: MouthSound[] = [
 	}),
 	held("SH", "ʃ", "shop", ["ridge"], {
 		caption: `The tongue rises close to the roof just behind the gum ridge, and the lips push forward a little. ${HISS_OFF}`,
+		notes: { ridge: "tongue almost touches", lips: "forward" },
 		pose: POSTALVEOLAR_GAP,
 		voice: "off",
 		flow: true,
@@ -391,6 +438,7 @@ export const MOUTH_SOUNDS: MouthSound[] = [
 	}),
 	held("ZH", "ʒ", "vision", ["ridge", "folds"], {
 		caption: `The tongue rises close to the roof just behind the gum ridge, and the lips push forward a little. ${HISS_ON}`,
+		notes: { ridge: "tongue almost touches", lips: "forward" },
 		pose: POSTALVEOLAR_GAP,
 		voice: "on",
 		flow: true,
@@ -399,6 +447,7 @@ export const MOUTH_SOUNDS: MouthSound[] = [
 	held("H", "h", "house", ["folds"], {
 		caption:
 			"The mouth is open, ready for the vowel that follows. Air rushes between the vocal folds, which are apart, and makes a soft hiss.",
+		notes: { folds: "air goes through" },
 		pose: pose(TONGUE.open, { jaw: 5.5 }),
 		voice: "off",
 		flow: true,
@@ -407,6 +456,7 @@ export const MOUTH_SOUNDS: MouthSound[] = [
 	held("M", "m", "ram", ["lips", "softPalate", "nose"], {
 		caption:
 			"The lips are closed and the soft palate hangs low, so the buzzing air leaves through the nose.",
+		notes: { lips: "closed", softPalate: "down", nose: "air goes out" },
 		pose: pose(TONGUE.rest, { jaw: 2, lipClose: 1, velum: 1 }),
 		voice: "on",
 		flow: true,
@@ -415,6 +465,7 @@ export const MOUTH_SOUNDS: MouthSound[] = [
 	held("N", "n", "sun", ["ridge", "softPalate", "nose"], {
 		caption:
 			"The tongue tip seals against the gum ridge and the soft palate hangs low, so the buzzing air leaves through the nose.",
+		notes: { ridge: "tongue touches", softPalate: "down", nose: "air goes out" },
 		pose: pose(TONGUE.alveolarStop, { jaw: 3, velum: 1 }),
 		voice: "on",
 		flow: true,
@@ -423,6 +474,7 @@ export const MOUTH_SOUNDS: MouthSound[] = [
 	held("NG", "ŋ", "sing", ["softPalate", "nose"], {
 		caption:
 			"The back of the tongue presses on the soft palate, which hangs low. The mouth is blocked, so the buzzing air leaves through the nose.",
+		notes: { softPalate: "down, tongue touches", nose: "air goes out" },
 		pose: pose(TONGUE.velarStop, { velum: 1 }),
 		voice: "on",
 		flow: true,
@@ -431,6 +483,7 @@ export const MOUTH_SOUNDS: MouthSound[] = [
 	held("L", "l", "let", ["ridge"], {
 		caption:
 			"The tongue tip rests on the gum ridge. The buzzing air flows out past the sides of the tongue.",
+		notes: { ridge: "tongue touches", tongue: "air goes around the sides" },
 		pose: pose(TONGUE.alveolarStop, { jaw: 3.5 }),
 		voice: "on",
 		flow: true,
@@ -439,6 +492,7 @@ export const MOUTH_SOUNDS: MouthSound[] = [
 	held("R", "ɹ", "red", ["tongue"], {
 		caption:
 			"The tongue bunches up and pulls back without touching the roof of the mouth, and the lips round a little. The buzzing air flows out smoothly.",
+		notes: { tongue: "pulled back", lips: "a little round" },
 		pose: pose(TONGUE.bunched, { jaw: 3.5, lipRound: 0.4 }),
 		voice: "on",
 		flow: true,
@@ -446,6 +500,7 @@ export const MOUTH_SOUNDS: MouthSound[] = [
 	held("W", "w", "west", ["lips"], {
 		caption:
 			"The lips push forward into a small circle and the back of the tongue rises. The buzzing air flows out as the mouth glides into the next vowel.",
+		notes: { lips: "round" },
 		pose: pose(TONGUE.velarNear, { jaw: 3, lipRound: 1, lipClose: 0.2 }),
 		voice: "on",
 		flow: true,
@@ -453,6 +508,7 @@ export const MOUTH_SOUNDS: MouthSound[] = [
 	held("Y", "j", "you", ["roof"], {
 		caption:
 			"The middle of the tongue rises close to the roof of the mouth. The buzzing air flows out as the mouth glides into the next vowel.",
+		notes: { roof: "tongue goes up" },
 		pose: pose(TONGUE.palatalNear, { jaw: 3 }),
 		voice: "on",
 		flow: true,
@@ -473,6 +529,7 @@ export const MOUTH_SOUNDS: MouthSound[] = [
 			},
 			{
 				caption: "The vocal folds snap shut, and the air stops in the throat.",
+				notes: { folds: "closed" },
 				pose: pose(TONGUE.open, { jaw: 5.5 }),
 				move: 120,
 				hold: 1500,

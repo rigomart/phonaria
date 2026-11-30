@@ -24,7 +24,7 @@ import {
 	UPPER_TOOTH_PATH,
 	VIEW_BOX,
 } from "./model";
-import type { LabelId, MouthSound } from "./sounds";
+import type { LabelId, MouthSound, Voice } from "./sounds";
 
 /**
  * How long a diagram plays by itself before it comes to rest. It sits beside
@@ -119,7 +119,16 @@ export function MouthDiagram({
 		return () => cancelAnimationFrame(request);
 	}, [playing, visible, enlarged, engine, keyIndex]);
 
-	const labels = allLabels ? ALL_LABELS : sound.focus;
+	const labels = useMemo(() => {
+		const noted = steps.flatMap((step) => Object.keys(step.notes ?? {}) as LabelId[]);
+		const shown = new Set([...(allLabels ? ALL_LABELS : sound.focus), "folds" as const, ...noted]);
+		return ALL_LABELS.filter((id) => shown.has(id));
+	}, [steps, sound.focus, allLabels]);
+	const step = steps[stepIndex] ?? steps[keyIndex];
+	const notes: Partial<Record<LabelId, string>> = {
+		folds: VOICE_NOTES[step.voice],
+		...step.notes,
+	};
 	const togglePlaying = () => {
 		playLeft.current = Number.POSITIVE_INFINITY;
 		setPlaying(!playing);
@@ -141,15 +150,27 @@ export function MouthDiagram({
 					initial={still}
 					labels={labels}
 				/>
-				{labels.map((id) => (
-					<span
-						key={id}
-						className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-diagram px-2 py-0.5 text-xs font-medium whitespace-nowrap text-diagram-tooth"
-						style={{ left: `${LABELS[id].at[0] / 5}%`, top: `${LABELS[id].at[1] / 5}%` }}
-					>
-						{LABELS[id].text}
-					</span>
-				))}
+				{labels.map((id) => {
+					const { text, at, align = "center" } = LABELS[id];
+					const note = notes[id];
+					return (
+						<span
+							key={id}
+							aria-hidden="true"
+							className={cn(
+								"pointer-events-none absolute flex -translate-y-1/2 flex-col bg-diagram px-2 py-0.5 text-xs whitespace-nowrap text-diagram-tooth",
+								note ? "rounded-lg" : "rounded-full",
+								align === "center" && "-translate-x-1/2 items-center",
+								align === "end" && "-translate-x-full items-end",
+							)}
+							style={{ left: `${at[0] / 5}%`, top: `${at[1] / 5}%` }}
+						>
+							{note ? <span className="font-semibold">{note}</span> : null}
+							<span className={note ? undefined : "font-medium"}>{text}</span>
+						</span>
+					);
+				})}
+				<p className="sr-only">{step.caption}</p>
 
 				<div className="absolute bottom-2 left-2 flex items-center gap-0.5">
 					<OverlayButton label={playing ? "Pause" : "Play"} onClick={togglePlaying}>
@@ -488,15 +509,19 @@ type LabelSpec = {
 	at: Point;
 	/** The part it names; a line runs to it. */
 	target?: Point;
+	/** `at` is the tag's left (`start`) or right (`end`) edge, for a tag near the drawing's edge. */
+	align?: "start" | "center" | "end";
 };
 
+const VOICE_NOTES: Record<Voice, string> = { on: "voice on", off: "voice off", shut: "closed" };
+
 const LABELS: Record<LabelId, LabelSpec> = {
-	ridge: { text: "alveolar ridge", at: [112, 62], target: [153, 173] },
+	ridge: { text: "alveolar ridge", at: [14, 62], target: [153, 173], align: "start" },
 	roof: { text: "hard palate", at: [240, 94], target: [250, 137] },
-	softPalate: { text: "soft palate", at: [388, 104], target: [345, 142] },
-	nose: { text: "nose", at: [222, 48] },
+	softPalate: { text: "soft palate", at: [490, 104], target: [345, 142], align: "end" },
+	nose: { text: "nose", at: [292, 46] },
 	tongue: { text: "tongue", at: [285, 300] },
-	lips: { text: "lips", at: [40, 294], target: [102, 262] },
+	lips: { text: "lips", at: [10, 294], target: [102, 262], align: "start" },
 	folds: { text: "vocal cords", at: [292, 434], target: [372, 474] },
 };
 

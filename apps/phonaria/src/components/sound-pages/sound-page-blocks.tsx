@@ -11,7 +11,6 @@ import { WordAudioButton } from "@/components/word-audio-button";
 import { IPA_CHART_FREQUENCY_PATH } from "@/lib/ipa-chart-metadata";
 import { formatPercentage, summarizePhonemeFrequency } from "@/lib/phoneme-frequency";
 import {
-	describeHowItsMade,
 	getCommonWords,
 	getNeighbourPages,
 	getSharedSpellings,
@@ -97,13 +96,11 @@ export function FrequencyFact({ phonemeId }: { phonemeId: EnglishPhonemeSymbolId
 }
 
 /**
- * How the sound is made, in words: a consonant's one plain sentence, a
- * diphthong's start and end as labelled values. A plain vowel has only the
- * chart above it.
+ * A diphthong's start and end as labelled values, under its glide. A
+ * consonant's diagram says how it is made in its own caption, and a plain
+ * vowel has only its chart.
  */
 export function HowItsMade({ phonemeId }: { phonemeId: EnglishPhonemeSymbolId }) {
-	const sentence = describeHowItsMade(phonemeId);
-	if (sentence) return <p className="text-sm text-pretty text-muted-foreground">{sentence}</p>;
 	if (getPhonemeType(phonemeId) !== "diphthong") return null;
 	return (
 		<dl className="flex flex-wrap gap-2">

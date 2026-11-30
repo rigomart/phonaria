@@ -12,7 +12,6 @@ import {
 	EnglishCommonWords,
 } from "@phonaria/phonetics-data/data/en/common-words";
 import { getPhonemeComparisons, type PhonemeComparison } from "@/lib/phoneme-comparisons";
-import { describeConsonant } from "@/lib/plain-articulation";
 import { getSoundKeyExample, getSoundName, soundPagePath } from "@/lib/sound-pages";
 import { getRankedSpellings, soundsSpelledBy } from "@/lib/spelling-shares";
 
@@ -88,14 +87,6 @@ export function getSoundFeatures(phonemeId: EnglishPhonemeSymbolId): SoundFeatur
 		feature("Lips", roundness),
 		feature("Tense/lax", tenseness),
 	];
-}
-
-/** A consonant's place, manner and voicing in one plain sentence; undefined for a vowel. */
-export function describeHowItsMade(phonemeId: EnglishPhonemeSymbolId): string | undefined {
-	const own = articulation(phonemeId);
-	return own.category === "consonant"
-		? describeConsonant(getIpaForPhonemeId(phonemeId), own)
-		: undefined;
 }
 
 export interface FeatureDifference {

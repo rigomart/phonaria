@@ -7,7 +7,6 @@ import { describe, expect, it } from "vitest";
 import { getPhonemeComparisons } from "./phoneme-comparisons";
 import {
 	compareSounds,
-	describeHowItsMade,
 	getAllComparisons,
 	getCommonWords,
 	getNeighbourPages,
@@ -57,19 +56,6 @@ describe("comparing two sounds", () => {
 				expect(differences.length, `${id}-${partnerId}`).toBeGreaterThan(0);
 			}
 		}
-	});
-});
-
-describe("how a sound is made", () => {
-	it("is a consonant's place, manner and voicing in one plain sentence", () => {
-		expect(describeHowItsMade("T")).toBe(
-			"/t/ is made with the tongue tip on the gum ridge behind the top teeth, stopping the air and releasing it, with the voice off.",
-		);
-	});
-
-	it("has no sentence yet for a vowel", () => {
-		expect(describeHowItsMade("AE")).toBeUndefined();
-		expect(describeHowItsMade("AU")).toBeUndefined();
 	});
 });
 
